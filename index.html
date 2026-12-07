@@ -94,16 +94,27 @@ a.card:hover{transform:translateY(-3px);border-color:var(--brass)}
 
 /* practice rows */
 .rows{list-style:none;padding:0;display:grid;gap:.6rem}
-.row{display:grid;grid-template-columns:1fr auto auto auto;gap:1rem;align-items:center;padding:.9rem 1.1rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;transition:border-color .15s}
-a.row:hover{border-color:var(--brass)}
+.row{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:1rem;align-items:center;padding:.9rem 1.1rem;background:var(--surface);border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;transition:border-color .15s}
+.row:hover{border-color:var(--brass)}
 .row h3{font-size:1.1rem}
+.row h3 a{text-decoration:none}.row h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+.shot{width:88px;height:62px;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--brass-soft);cursor:zoom-in;display:block}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block;transition:transform .2s}
+.shot:hover{border-color:var(--brass)}.shot:hover img{transform:scale(1.06)}
+.shot.none{cursor:default;background:transparent;border-style:dashed}
+dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1100px);max-height:94vh;overflow:visible}
+dialog::backdrop{background:rgba(8,14,12,.78)}
+.dlg{position:relative;background:var(--surface);border-radius:14px;padding:.8rem;box-shadow:var(--shadow)}
+.dlg img{display:block;max-width:100%;max-height:80vh;margin-inline:auto;border-radius:8px}
+.dlg p{margin-top:.6rem;text-align:center;color:var(--muted);font-size:.9rem}
+.dlg .close{position:absolute;top:-.7rem;right:-.7rem;width:2.2rem;height:2.2rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
 .row small{color:var(--muted);font-size:.88rem}
 .kind{font-size:.85rem;color:var(--muted)}
 .lvl{font-size:.8rem;font-weight:600;padding:.15rem .65rem;border-radius:999px;border:1px solid currentColor;color:var(--muted);min-width:4.5rem;text-align:center}
 .lvl.easy{color:var(--easy)}.lvl.medium{color:var(--medium)}.lvl.hard{color:var(--hard)}.lvl.insane{color:var(--insane)}
 .go{font-weight:600;font-size:.9rem;color:var(--green);text-decoration:underline;text-underline-offset:3px}
 .go.off{color:var(--muted);text-decoration:none;font-weight:400}
-@media (max-width:640px){.row{grid-template-columns:1fr auto}.row .kind,.row .go{display:none}}
+@media (max-width:640px){.row{grid-template-columns:auto 1fr auto}.row .kind,.row .go{display:none}}
 
 /* about */
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:1.5rem 2rem;padding-bottom:3rem}
@@ -163,6 +174,14 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;color:var(--muted);font
 
 <footer><div class="wrap" id="foot"></div></footer>
 
+<dialog id="shot-dlg" aria-label="Скріншот">
+  <div class="dlg">
+    <form method="dialog"><button class="close" aria-label="Закрити">✕</button></form>
+    <img id="shot-img" alt="">
+    <p id="shot-cap"></p>
+  </div>
+</dialog>
+
 <script>
 /* ============================================================
    ВАШІ ДАНІ — редагуйте лише цей блок
@@ -173,7 +192,7 @@ const PROFILE = {
   group: "ННІ4-24-303кб",
   bio: "Вивчаю кібербезпеку: проходжу машини на Hack The Box, розв’язую челенджі й збираю сертифікати. Тут зібрано мої роботи та досягнення.",
   about: [
-    "Мене звати Денис Пермяков, я курсант групи ННІ4-24-303кб. Цікавлюся кібербезпекою, тактикою й вчуся на практиці: від лабораторних робіт до змагальних платформ.",
+    "Мене звати Денис Пермяков, я курсант групи ННІ4-24-303кб. Цікавлюся кібербезпекою й вчуся на практиці: від лабораторних робіт до змагальних платформ.",
     "Проходжу машини на Hack The Box та інших платформах, розв’язую CTF-челенджі, відпрацьовую розвідку, експлуатацію вразливостей і підвищення привілеїв. Усі виконані завдання зібрано в розділі «Практика».",
     "Усі сертифікати з розділу вище відкриваються у форматі PDF з ідентифікатором Cisco Networking Academy. Відкритий до співпраці, стажувань і цікавих проєктів."
   ],
@@ -227,14 +246,29 @@ const CERTS = [
    platform — "Hack The Box", "TryHackMe", "picoCTF" тощо (з цього будуються фільтри)
    level    — "Easy", "Medium", "Hard", "Insane" (або порожньо)
    url      — посилання на машину чи ваш профіль/розбір
-   Приклади нижче замініть своїми. */
+   image    — скріншот (папка shots/), необовʼязково; відкривається по кліку
+   Додавайте нові рядки за цим зразком. */
 const PRACTICE = [
-  { kind: "Машина",  platform: "Hack The Box", title: "Назва машини 1",  level: "Easy",   url: "" },
-  { kind: "Машина",  platform: "Hack The Box", title: "Назва машини 2",  level: "Medium", url: "" },
-  { kind: "Машина",  platform: "Hack The Box", title: "Назва машини 3",  level: "Hard",   url: "" },
-  { kind: "Челендж", platform: "Hack The Box", title: "Назва челенджу 1", level: "Easy",  url: "" },
-  { kind: "Челендж", platform: "TryHackMe",    title: "Назва кімнати 1", level: "Easy",   url: "" },
-  { kind: "Челендж", platform: "picoCTF",      title: "Назва челенджу 2", level: "Medium", url: "" }
+  { kind: "Машина", platform: "Hack The Box", title: "DutyBound", level: "Medium", url: "https://labs.hackthebox.com/achievement/machine/4329961/999", image: "shots/dutybound.png" },
+  { kind: "Машина", platform: "Hack The Box", title: "Stream", level: "Medium", url: "https://labs.hackthebox.com/achievement/machine/4329961/990", image: "shots/stream.png" },
+  { kind: "Машина", platform: "Hack The Box", title: "Touch", level: "Easy", url: "https://labs.hackthebox.com/achievement/machine/4329961/987", image: "shots/touch.png" },
+  { kind: "Машина", platform: "Hack The Box", title: "Layover", level: "Medium", url: "https://labs.hackthebox.com/achievement/machine/4329961/984", image: "shots/layover.png" },
+  { kind: "Машина", platform: "Hack The Box", title: "Management", level: "Easy", url: "https://labs.hackthebox.com/achievement/machine/4329961/981", image: "shots/management.png" },
+  { kind: "Машина", platform: "Hack The Box", title: "DanglingTree", level: "Medium", url: "https://labs.hackthebox.com/achievement/machine/4329961/936", image: "shots/danglingtree.png" },
+  { kind: "Машина", platform: "Hack The Box", title: "Cohort", level: "Easy", url: "https://labs.hackthebox.com/achievement/machine/4329961/933", image: "shots/cohort.png" },
+  { kind: "Машина", platform: "Hack The Box", title: "Paperwork", level: "Easy", url: "https://labs.hackthebox.com/achievement/machine/4329961/921", image: "shots/paperwork.png" },
+  { kind: "Машина", platform: "Hack The Box", title: "Enigma", level: "Easy", url: "https://labs.hackthebox.com/achievement/machine/4329961/915", image: "shots/enigma.png" },
+  { kind: "Машина", platform: "Hack The Box", title: "Connected", level: "Easy", url: "https://labs.hackthebox.com/achievement/machine/4329961/906", image: "shots/connected.png" },
+  { kind: "Челендж", platform: "Hack The Box", title: "Last Call", level: "", url: "https://labs.hackthebox.com/achievement/challenge/4329961/1851", image: "shots/lastcall.png" },
+  { kind: "Челендж", platform: "Hack The Box", title: "Forklifts R Us", level: "", url: "https://labs.hackthebox.com/achievement/challenge/4329961/1293", image: "shots/forkliftsrus.png" },
+  { kind: "Челендж", platform: "Hack The Box", title: "SokobanHTB", level: "", url: "https://labs.hackthebox.com/achievement/challenge/4329961/1036", image: "shots/sokobanhtb.png" },
+  { kind: "Челендж", platform: "Hack The Box", title: "Not Posixtive", level: "", url: "https://labs.hackthebox.com/achievement/challenge/4329961/952", image: "shots/notposixtive.png" },
+  { kind: "Челендж", platform: "Hack The Box", title: "Broken Shell", level: "", url: "https://labs.hackthebox.com/achievement/challenge/4329961/883", image: "shots/brokenshell.png" },
+  { kind: "Челендж", platform: "Hack The Box", title: "Secure Server", level: "", url: "https://labs.hackthebox.com/achievement/challenge/4329961/769", image: "shots/secureserver.png" },
+  { kind: "Челендж", platform: "Hack The Box", title: "ShinyHunter", level: "", url: "https://labs.hackthebox.com/achievement/challenge/4329961/701", image: "shots/shinyhunter.png" },
+  { kind: "Челендж", platform: "Hack The Box", title: "NoRadar", level: "", url: "https://labs.hackthebox.com/achievement/challenge/4329961/452", image: "shots/noradar.png" },
+  { kind: "Челендж", platform: "Hack The Box", title: "CubeMadness2", level: "", url: "https://labs.hackthebox.com/achievement/challenge/4329961/305", image: "shots/cubemadness2.png" },
+  { kind: "Челендж", platform: "Hack The Box", title: "Restaurant", level: "", url: "https://labs.hackthebox.com/achievement/challenge/4329961/200", image: "shots/restaurant.png" }
 ];
 /* ============================================================ */
 
@@ -333,20 +367,37 @@ function renderCerts() {
 /* практика */
 let pCat = "Усі";
 chips($("p-chips"), ["Усі", ...platforms], v => { pCat = v; renderPractice(); });
+const dlg = $("shot-dlg");
+function openShot(p) {
+  $("shot-img").src = p.image;
+  $("shot-img").alt = "Скріншот Hack The Box: " + p.title;
+  $("shot-cap").textContent = p.title + " · " + p.platform;
+  dlg.showModal();
+}
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+
 function renderPractice() {
   const list = practice.filter(p => pCat === "Усі" || p.platform === pCat);
   $("rows").replaceChildren(...list.map(p => {
     const lvl = (p.level || "").toLowerCase();
-    const kids = [
-      el("div", {}, el("h3", { textContent: p.title }), el("small", { textContent: p.platform })),
+    let thumb;
+    if (p.image) {
+      thumb = el("button", { className: "shot", type: "button" }, el("img", { src: p.image, alt: "", loading: "lazy" }));
+      thumb.setAttribute("aria-label", "Переглянути скріншот: " + p.title);
+      thumb.onclick = () => openShot(p);
+    } else {
+      thumb = el("span", { className: "shot none" });
+    }
+    const title = p.url ? el("a", { href: p.url, target: "_blank", rel: "noopener", textContent: p.title }) : p.title;
+    const go = p.url
+      ? el("a", { className: "go", href: p.url, target: "_blank", rel: "noopener", textContent: "Відкрити" })
+      : el("span", { className: "go off", textContent: "Скоро" });
+    return el("li", {}, el("div", { className: "row" },
+      thumb,
+      el("div", {}, el("h3", {}, title), el("small", { textContent: p.platform })),
       el("span", { className: "kind", textContent: p.kind || "" }),
       p.level ? el("span", { className: "lvl " + lvl, textContent: p.level }) : el("span"),
-      el("span", { className: "go" + (p.url ? "" : " off"), textContent: p.url ? "Відкрити" : "Скоро" })
-    ];
-    const row = p.url
-      ? el("a", { className: "row", href: p.url, target: "_blank", rel: "noopener" }, ...kids)
-      : el("div", { className: "row" }, ...kids);
-    return el("li", {}, row);
+      go));
   }));
   $("p-empty").hidden = list.length > 0;
 }

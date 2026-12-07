@@ -81,7 +81,7 @@ section[id]{scroll-margin-top:72px}
 .card{display:flex;flex-direction:column;width:100%;height:100%;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);transition:transform .18s,border-color .18s}
 a.card:hover{transform:translateY(-3px);border-color:var(--brass)}
 .thumb{position:relative;aspect-ratio:3/2;background:var(--brass-soft);display:grid;place-items:center;border-bottom:1px solid var(--line);overflow:hidden}
-.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 .ph{display:grid;place-items:center;align-content:center;gap:.6rem;text-align:center;padding:1rem;border:2px solid var(--brass);border-radius:6px;inset:12px;position:absolute;color:var(--brass)}
 .ph svg{width:54px;height:54px}
 .ph b{font:700 1.05rem/1.2 "Bricolage Grotesque",sans-serif}
@@ -149,7 +149,7 @@ footer{border-top:1px solid var(--line);padding:1.5rem 0;color:var(--muted);font
 
   <section class="block" id="certs">
     <h2>Сертифікати <em id="c-count"></em></h2>
-    <p class="lead">Кожна картка відкриває сертифікат у форматі PDF.</p>
+    <p class="lead">Картки відкривають сертифікати Cisco у форматі PDF та бейджі Hack The Box Academy на сторінці платформи.</p>
     <div class="tools">
       <div class="chips" id="c-chips" role="group" aria-label="Категорії сертифікатів"></div>
       <input id="q" type="search" placeholder="Пошук за назвою чи організацією" aria-label="Пошук сертифікатів">
@@ -194,7 +194,7 @@ const PROFILE = {
   about: [
     "Мене звати Денис Пермяков, я курсант групи ННІ4-24-303кб. Цікавлюся кібербезпекою й вчуся на практиці: від лабораторних робіт до змагальних платформ.",
     "Проходжу машини на Hack The Box та інших платформах, розв’язую CTF-челенджі, відпрацьовую розвідку, експлуатацію вразливостей і підвищення привілеїв. Усі виконані завдання зібрано в розділі «Практика».",
-    "Усі сертифікати з розділу вище відкриваються у форматі PDF з ідентифікатором Cisco Networking Academy. Відкритий до співпраці, стажувань і цікавих проєктів."
+    "Сертифікати Cisco Networking Academy відкриваються у форматі PDF з ідентифікатором, а бейджі за модулі Hack The Box Academy — на сторінці платформи. Відкритий до співпраці, стажувань і цікавих проєктів."
   ],
   links: [
     { label: "GitHub",       url: "https://github.com/Natsu667" },
@@ -207,6 +207,7 @@ const PROFILE = {
 /* СЕРТИФІКАТИ. Один блок — один сертифікат.
    url   — посилання на сертифікат (тут PDF у папці certs/). Якщо url порожній, картка без посилання.
    image — картинка-превʼю (jpg у папці certs/)
+   cta   — текст посилання (необовʼязково, за замовчуванням «Відкрити PDF»)
    date  — формат РРРР-ММ */
 const CERTS = [
   { title: "Introduction to Cybersecurity", issuer: "Cisco Networking Academy", category: "Кібербезпека", date: "2026-11",
@@ -238,7 +239,19 @@ const CERTS = [
   { title: "Computer Hardware Basics", issuer: "Cisco Networking Academy", category: "Комп’ютери та ОС", date: "2026-11",
     url: "certs/computer-hardware-basics.pdf", image: "certs/computer-hardware-basics.jpg" },
   { title: "Operating Systems Basics", issuer: "Cisco Networking Academy", category: "Комп’ютери та ОС", date: "2026-11",
-    url: "certs/operating-systems-basics.pdf", image: "certs/operating-systems-basics.jpg" }
+    url: "certs/operating-systems-basics.pdf", image: "certs/operating-systems-basics.jpg" },
+  { title: "Setting Up", issuer: "Hack The Box Academy", category: "HTB Academy", date: "2026-12", cta: "Відкрити бейдж",
+    url: "https://academy.hackthebox.com/achievement/badge/e8392b65-f217-11f1-8591-0affe7dfeb45", image: "shots/badge-setting-up.png" },
+  { title: "Linux Fundamentals", issuer: "Hack The Box Academy", category: "HTB Academy", date: "2026-12", cta: "Відкрити бейдж",
+    url: "https://academy.hackthebox.com/achievement/badge/222ffcd0-f21a-11f1-8591-0affe7dfeb45", image: "shots/badge-linux-fundamentals.png" },
+  { title: "Windows Fundamentals", issuer: "Hack The Box Academy", category: "HTB Academy", date: "2026-12", cta: "Відкрити бейдж",
+    url: "https://academy.hackthebox.com/achievement/badge/79279964-f21b-11f1-8591-0affe7dfeb45", image: "shots/badge-windows-fundamentals.png" },
+  { title: "MacOS Fundamentals", issuer: "Hack The Box Academy", category: "HTB Academy", date: "2026-12", cta: "Відкрити бейдж",
+    url: "https://academy.hackthebox.com/achievement/badge/f42ccfb4-f21d-11f1-8591-0affe7dfeb45", image: "shots/badge-macos-fundamentals.png" },
+  { title: "Introduction to Networking", issuer: "Hack The Box Academy", category: "HTB Academy", date: "2026-12", cta: "Відкрити бейдж",
+    url: "https://academy.hackthebox.com/achievement/badge/5008d0a0-f21e-11f1-8591-0affe7dfeb45", image: "shots/badge-intro-to-networking.png" },
+  { title: "Intro to Network Traffic Analysis", issuer: "Hack The Box Academy", category: "HTB Academy", date: "2026-12", cta: "Відкрити бейдж",
+    url: "https://academy.hackthebox.com/achievement/badge/91d323b7-f226-11f1-8591-0affe7dfeb45", image: "shots/badge-network-traffic-analysis.png" }
 ];
 
 /* ПРАКТИКА: машини й челенджі.
@@ -355,7 +368,7 @@ function renderCerts() {
       el("h3", { textContent: c.title }),
       el("small", { textContent: meta }),
       c.category ? el("span", { className: "tag", textContent: c.category }) : "",
-      el("span", { className: "open" + (c.url ? "" : " off"), textContent: c.url ? "Відкрити PDF" : "Посилання буде додано" }));
+      el("span", { className: "open" + (c.url ? "" : " off"), textContent: c.url ? (c.cta || "Відкрити PDF") : "Посилання буде додано" }));
     const card = c.url
       ? el("a", { className: "card", href: c.url, target: "_blank", rel: "noopener" }, thumb, body)
       : el("div", { className: "card" }, thumb, body);
